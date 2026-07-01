@@ -1,0 +1,6 @@
+com\tracker\StudentTrackerApplication.class
+com\tracker\model\Student.class
+com\tracker\service\StudentService.class
+com\tracker\controller\DashboardController.class
+com\tracker\controller\StudentController.class
+com\tracker\model\Subject.class

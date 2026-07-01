@@ -1,0 +1,170 @@
+:root {
+    --bs-primary: #4361ee;
+    --bs-primary-rgb: 67, 97, 238;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: #f8f9fa;
+}
+
+.glass-nav {
+    background: rgba(67, 97, 238, 0.9) !important;
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.text-gradient {
+    background: linear-gradient(90deg, #4361ee, #3a0ca3);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.stat-card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .15) !important;
+}
+
+.stat-icon {
+    font-size: 2.5rem;
+    opacity: 0.8;
+}
+
+.rounded-4 {
+    border-radius: 1rem !important;
+}
+
+.dashboard-stat-box {
+    background: linear-gradient(135deg, #4361ee 0%, #3a0ca3 100%);
+}
+
+@media print {
+    body {
+        background-color: #fff !important;
+    }
+
+    .d-print-none,
+    nav,
+    footer,
+    .btn,
+    .modal {
+        display: none !important;
+    }
+
+    .card,
+    .border-0 {
+        border: none !important;
+        box-shadow: none !important;
+    }
+
+    .main-content {
+        margin-top: 0 !important;
+    }
+
+    .print-table {
+        border: 1px solid #dee2e6 !important;
+    }
+
+    .print-table th,
+    .print-table td {
+        border: 1px solid #dee2e6 !important;
+        padding: 6px !important;
+    }
+
+    /* Ensure colors print correctly */
+    .print-bg-primary {
+        background-color: #4361ee !important;
+        color: white !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .print-box {
+        background-color: #f8f9fa !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .text-success {
+        color: #198754 !important;
+    }
+
+    .text-danger {
+        color: #dc3545 !important;
+    }
+
+    .text-primary {
+        color: #4361ee !important;
+    }
+
+    .printable-progress-container {
+        background-color: #e9ecef !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .printable-progress {
+        background-color: #198754 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .printable-progress-danger {
+        background-color: #dc3545 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .printable-progress-primary {
+        background-color: #0d6efd !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .printable-progress-info {
+        background-color: #0dcaf0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .printable-progress-warning {
+        background-color: #ffc107 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .printable-progress-secondary {
+        background-color: #6c757d !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+
+    .page-break-avoid {
+        page-break-inside: avoid;
+    }
+
+    .page-break-before {
+        page-break-before: always;
+    }
+}
+
+/* Animations */
+.main-content {
+    animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

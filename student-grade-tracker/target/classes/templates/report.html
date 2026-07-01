@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Report Card - ' + ${student.name})}"></head>
+<body class="bg-light d-flex flex-column min-vh-100">
+    
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+    
+    <div class="container mt-4 main-content flex-grow-1">
+        <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
+            <a th:href="@{/students/{id}(id=${student.studentId})}" class="text-decoration-none text-muted"><i class="bi bi-arrow-left me-1"></i>Back to Student</a>
+            <button onclick="window.print()" class="btn btn-primary rounded-pill px-4 shadow-sm">
+                <i class="bi bi-printer me-2"></i>Print Report Card
+            </button>
+        </div>
+
+        <div class="card border-0 shadow-lg mb-5 overflow-hidden report-card mx-auto bg-white" style="max-width: 800px; border-radius: 15px;">
+            <div class="bg-primary text-white p-5 text-center position-relative print-bg-primary">
+                <i class="bi bi-award-fill position-absolute opacity-25" style="font-size: 10rem; right: -20px; top: -30px;"></i>
+                <h1 class="fw-bold mb-1" style="letter-spacing: 1px;">OFFICIAL REPORT CARD</h1>
+                <p class="mb-0 text-white-50 text-uppercase fw-semibold" style="letter-spacing: 2px;">Academic Year 2026</p>
+            </div>
+            
+            <div class="card-body p-5">
+                <div class="row mb-5 border-bottom pb-4">
+                    <div class="col-sm-6">
+                        <p class="mb-2"><span class="text-muted fw-semibold">Student Name:</span> <span class="fw-bold fs-5 ms-2 text-dark" th:text="${student.name}"></span></p>
+                        <p class="mb-0"><span class="text-muted fw-semibold">Student ID:</span> <span class="fw-medium ms-2 text-dark" th:text="${student.studentId}"></span></p>
+                    </div>
+                    <div class="col-sm-6 text-sm-end mt-3 mt-sm-0">
+                        <p class="mb-2"><span class="text-muted fw-semibold">Class / Section:</span> <span class="fw-bold fs-5 ms-2 text-dark" th:text="${student.className}"></span></p>
+                        <p class="mb-0"><span class="text-muted fw-semibold">Roll Number:</span> <span class="fw-medium ms-2 text-dark" th:text="${student.rollNumber}"></span></p>
+                    </div>
+                </div>
+
+                <h5 class="fw-bold text-primary mb-3 text-uppercase align-items-center"><i class="bi bi-bar-chart-line-fill me-2"></i>Academic Performance</h5>
+                
+                <div th:if="${student.subjects.empty}" class="alert alert-light text-center py-4 border text-muted">No academic records found for this student.</div>
+                
+                <div th:unless="${student.subjects.empty}">
+                    <table class="table table-bordered mb-5 align-middle border-dark border-opacity-25 print-table">
+                        <thead class="table-light text-center">
+                            <tr>
+                                <th class="ps-4 text-start w-50 text-uppercase text-secondary" style="font-size: 0.85rem">Subject Name</th>
+                                <th class="text-uppercase text-secondary" style="font-size: 0.85rem">Marks Obtained</th>
+                                <th class="text-uppercase text-secondary" style="font-size: 0.85rem">Max Marks</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="subject : ${student.subjects}">
+                                <td class="ps-4 fw-medium text-dark" th:text="${subject.subjectName}"></td>
+                                <td class="text-center fw-bold" th:classappend="${subject.marks >= 50 ? 'text-dark' : 'text-danger'}" th:text="${subject.marks}"></td>
+                                <td class="text-center text-muted">100</td>
+                            </tr>
+                        </tbody>
+                        <tfoot class="table-light fw-bold">
+                            <tr>
+                                <td class="ps-4 text-end text-uppercase text-dark" style="font-size: 0.85rem">Total</td>
+                                <td class="text-center text-primary fs-5" th:text="${#numbers.formatDecimal(student.totalMarks, 1, 1)}"></td>
+                                <td class="text-center text-muted" th:text="${student.subjects.size() * 100}"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+
+                    <div class="row g-4 mb-4 page-break-inside-avoid">
+                        <div class="col-4">
+                            <div class="p-3 bg-light rounded text-center border h-100 d-flex flex-column justify-content-center print-box">
+                                <h6 class="text-muted text-uppercase mb-2" style="font-size: 0.8rem">Percentage</h6>
+                                <h3 class="mb-0 fw-bold" th:classappend="${student.pass ? 'text-primary' : 'text-danger'}" th:text="${#numbers.formatDecimal(student.percentage, 1, 1)} + '%'">0%</h3>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-3 bg-light rounded text-center border h-100 d-flex flex-column justify-content-center print-box">
+                                <h6 class="text-muted text-uppercase mb-2" style="font-size: 0.8rem">Overall Grade</h6>
+                                <h1 class="mb-0 fw-bolder" th:classappend="${student.pass ? 'text-success' : 'text-danger'}" th:text="${student.grade}">NA</h1>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-3 bg-light rounded text-center border h-100 d-flex flex-column justify-content-center print-box">
+                                <h6 class="text-muted text-uppercase mb-2" style="font-size: 0.8rem">Result</h6>
+                                <h3 class="mb-0 fw-bold" th:classappend="${student.pass ? 'text-success' : 'text-danger'}" th:text="${student.pass ? 'PASSED' : 'FAILED'}">UNKNOWN</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-5 pt-4 border-top d-flex justify-content-between align-items-end page-break-inside-avoid">
+                    <div class="text-center">
+                        <div class="border-bottom border-dark border-2 mb-2" style="height: 50px; width: 180px;"></div>
+                        <small class="text-muted fw-bold text-uppercase">Class Teacher</small>
+                    </div>
+                    
+                    <div class="text-center position-relative">
+                        <div class="border-bottom border-dark border-2 mb-2 p-1 position-relative" style="height: 50px; width: 180px;">
+                            <img src="https://upload.wikimedia.org/wikipedia/commons/f/fa/Seal_of_approval.png" style="height:45px; position:absolute; bottom: 5px; left: 50%; transform: translateX(-50%);" class="opacity-50" alt="seal">
+                        </div>
+                        <small class="text-muted fw-bold text-uppercase">Principal Signature</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

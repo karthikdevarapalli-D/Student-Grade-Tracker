@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${student.name} + ' - EduTrack')}"></head>
+<body class="bg-light d-flex flex-column min-vh-100">
+    
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+    <div th:replace="~{fragments/layout :: toasts}"></div>
+    
+    <div class="container mt-4 main-content flex-grow-1">
+        
+        <div class="row mb-4 align-items-center">
+            <div class="col-md-8">
+                <a th:href="@{/students}" class="text-decoration-none text-muted mb-2 d-inline-block"><i class="bi bi-arrow-left me-1"></i>Back to Directory</a>
+                <h2 class="fw-bold mb-0" th:text="${student.name}">Student Name</h2>
+                <p class="text-muted mb-0">
+                    ID: <span class="badge bg-light text-dark border" th:text="${student.studentId}"></span> 
+                    | Roll: <span th:text="${student.rollNumber}"></span> 
+                    | Class: <span th:text="${student.className}"></span>
+                </p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                <a th:href="@{/students/{id}/report(id=${student.studentId})}" class="btn btn-outline-primary rounded-pill px-4">
+                    <i class="bi bi-file-earmark-pdf me-2"></i>Generate Report Card
+                </a>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-lg-4 mb-4">
+                <div class="card shadow-sm border-0 h-100 rounded-4">
+                    <div class="card-header bg-white py-3 border-bottom-0">
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-award-fill text-warning me-2"></i>Academic Summary</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                Total Marks
+                                <span class="fw-bold fs-6" th:text="${#numbers.formatDecimal(student.totalMarks, 1, 1)}"></span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                Average Marks
+                                <span class="fw-bold fs-6" th:text="${#numbers.formatDecimal(student.averageMarks, 1, 2)}"></span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                                Highest Score
+                                <span class="fw-bold text-success fs-6" th:text="${student.highestScore}"></span>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between align-items-center px-0 border-bottom-0 pb-0">
+                                Overall Grade
+                                <span class="badge fs-6 px-3" th:classappend="${student.pass ? 'bg-success' : 'bg-danger'}" th:text="${student.grade}"></span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-8">
+                <div class="card shadow-sm border-0 h-100 rounded-4 overflow-hidden">
+                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center border-bottom-0">
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-journal-text text-primary me-2"></i>Subjects & Marks</h5>
+                        <button class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#addSubjectModal">
+                            <i class="bi bi-plus me-1"></i>Add Subject
+                        </button>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <div th:if="${student.subjects.empty}" class="p-5 text-center">
+                                <p class="text-muted mb-0">No subjects added yet.</p>
+                            </div>
+                            
+                            <table th:unless="${student.subjects.empty}" class="table table-hover align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="ps-4">Subject Name</th>
+                                        <th>Marks</th>
+                                        <th>Status</th>
+                                        <th class="text-end pe-4">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="subject : ${student.subjects}">
+                                        <td class="ps-4 fw-medium text-dark" th:text="${subject.subjectName}"></td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <span class="me-2 fw-semibold" style="width:35px" th:text="${subject.marks}"></span>
+                                                <div class="progress flex-grow-1 bg-light" style="height: 8px; max-width: 150px;">
+                                                  <div class="progress-bar" th:classappend="${subject.marks >= 50 ? 'bg-success' : 'bg-danger'}" role="progressbar" th:style="'width: ' + ${subject.marks} + '%'"></div>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge border-0 py-2 px-3" th:classappend="${subject.marks >= 50 ? 'bg-success bg-opacity-10 text-success' : 'bg-danger bg-opacity-10 text-danger'}" th:text="${subject.marks >= 50 ? 'Pass' : 'Fail'}"></span>
+                                        </td>
+                                        <td class="text-end pe-4">
+                                            <button class="btn btn-sm btn-light text-secondary me-1 rounded-circle edit-subj-btn" 
+                                                    data-bs-toggle="modal" data-bs-target="#editSubjectModal" 
+                                                    th:attr="data-name=${subject.subjectName}, data-marks=${subject.marks}" title="Edit">
+                                                <i class="bi bi-pencil"></i>
+                                            </button>
+                                            
+                                            <form th:action="@{/students/{id}/subjects/delete(id=${student.studentId})}" method="post" class="d-inline" th:data-name="${subject.subjectName}" onsubmit="return confirmDelete(`Remove ${this.getAttribute('data-name')}?`);">
+                                                <input type="hidden" name="subjectName" th:value="${subject.subjectName}">
+                                                <button type="submit" class="btn btn-sm btn-light text-danger rounded-circle" title="Delete"><i class="bi bi-trash"></i></button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Subject Modal -->
+        <div class="modal fade" id="addSubjectModal" tabindex="-1" aria-hidden="true" th:classappend="${addSubjectError} ? 'show' : ''" th:style="${addSubjectError} ? 'display:block;' : ''">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="modal-header border-bottom-0 bg-light">
+                        <h5 class="modal-title fw-bold"><i class="bi bi-journal-plus text-primary me-2"></i>Add Subject</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="if(document.getElementById('addSubjectModal').classList.contains('show')) { document.getElementById('addSubjectModal').style.display = 'none'; document.getElementById('addSubjectModal').classList.remove('show'); }"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div th:if="${addSubjectError}" class="alert alert-danger">Please fix the errors below.</div>
+                        <form th:action="@{/students/{id}/subjects(id=${student.studentId})}" th:object="${newSubject}" method="post" class="needs-validation" novalidate>
+                            
+                            <div class="mb-3">
+                                <label for="subjectName" class="form-label fw-semibold text-secondary">Subject Name</label>
+                                <input type="text" class="form-control bg-light rounded-3 shadow-none border-0 px-3 py-2" th:classappend="${#fields.hasErrors('subjectName')} ? 'is-invalid border-danger border' : ''" style="background-color: #f1f3f5 !important;" id="subjectName" th:field="*{subjectName}" required placeholder="e.g. Mathematics">
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('subjectName')}" th:errors="*{subjectName}">Required.</div>
+                            </div>
+                            <div class="mb-4">
+                                <label for="marks" class="form-label fw-semibold text-secondary">Marks (0-100)</label>
+                                <input type="number" class="form-control bg-light rounded-3 shadow-none border-0 px-3 py-2" th:classappend="${#fields.hasErrors('marks')} ? 'is-invalid border-danger border' : ''" style="background-color: #f1f3f5 !important;" id="marks" th:field="*{marks}" min="0" max="100" step="0.1" required>
+                                <div class="invalid-feedback" th:if="${#fields.hasErrors('marks')}" th:errors="*{marks}">Must be valid.</div>
+                            </div>
+                            <div class="d-grid mt-4">
+                                <button type="submit" class="btn btn-primary rounded-pill py-2 fw-semibold">Save Subject</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Background to close modal if shown on error -->
+        <div th:if="${addSubjectError}" class="modal-backdrop fade show" id="modalBackdrop"></div>
+        
+        <!-- Edit Subject Modal -->
+        <div class="modal fade" id="editSubjectModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="modal-header border-bottom-0 bg-light">
+                        <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square text-secondary me-2"></i>Edit Subject</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <form th:action="@{/students/{id}/subjects/update(id=${student.studentId})}" method="post" class="needs-validation" novalidate>
+                            <input type="hidden" name="oldSubjectName" id="editOldSubjectName">
+                            
+                            <div class="mb-3">
+                                <label for="editSubjectName" class="form-label fw-semibold text-secondary">Subject Name</label>
+                                <input type="text" class="form-control bg-light rounded-3 shadow-none border-0 px-3 py-2" style="background-color: #f1f3f5 !important;" id="editSubjectName" name="subjectName" required>
+                                <div class="invalid-feedback">Required.</div>
+                            </div>
+                            <div class="mb-4">
+                                <label for="editMarks" class="form-label fw-semibold text-secondary">Marks (0-100)</label>
+                                <input type="number" class="form-control bg-light rounded-3 shadow-none border-0 px-3 py-2" style="background-color: #f1f3f5 !important;" id="editMarks" name="marks" min="0" max="100" step="0.1" required>
+                                <div class="invalid-feedback">Must be between 0 and 100.</div>
+                            </div>
+                            <div class="d-grid mt-4">
+                                <button type="submit" class="btn btn-primary rounded-pill py-2 fw-semibold">Update Subject</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <script>
+            document.addEventListener("DOMContentLoaded", function() {
+                var editBtns = document.querySelectorAll('.edit-subj-btn');
+                editBtns.forEach(function(btn) {
+                    btn.addEventListener('click', function() {
+                        var name = this.getAttribute('data-name');
+                        var marks = this.getAttribute('data-marks');
+                        document.getElementById('editOldSubjectName').value = name;
+                        document.getElementById('editSubjectName').value = name;
+                        document.getElementById('editMarks').value = marks;
+                    });
+                });
+                
+                // Form validation for modals
+                var forms = document.querySelectorAll('.needs-validation')
+                Array.prototype.slice.call(forms).forEach(function (form) {
+                  form.addEventListener('submit', function (event) {
+                    if (!form.checkValidity()) {
+                      event.preventDefault()
+                      event.stopPropagation()
+                    }
+                    form.classList.add('was-validated')
+                  }, false)
+                });
+            });
+        </script>
+        
+    </div>
+    
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

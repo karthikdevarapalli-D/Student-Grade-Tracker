@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Class Summary - EduTrack')}"></head>
+<body class="bg-light d-flex flex-column min-vh-100">
+    
+    <nav th:replace="~{fragments/layout :: navbar}"></nav>
+    
+    <div class="container mt-4 main-content flex-grow-1">
+        <div class="row align-items-center mb-4">
+            <div class="col-md-8">
+                <h2 class="fw-bold text-gradient mb-0">Class Summary Report</h2>
+                <p class="text-muted mb-0">Aggregate academic performance and analytics.</p>
+            </div>
+            <div class="col-md-4 text-md-end mt-3 mt-md-0 d-print-none">
+                <button onclick="window.print()" class="btn btn-outline-primary shadow-sm rounded-pill px-4">
+                    <i class="bi bi-printer me-2"></i>Print Report
+                </button>
+            </div>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-3 g-4 mb-5">
+            <div class="col">
+                <div class="card h-100 border-0 shadow-sm text-center p-4 py-5 bg-primary text-white dashboard-stat-box" style="border-radius: 15px;">
+                    <i class="bi bi-mortarboard display-3 mb-3 opacity-75"></i>
+                    <h1 class="display-4 fw-bold mb-0" th:text="${totalStudents}">0</h1>
+                    <p class="mb-0 text-white-50 text-uppercase fw-semibold mt-2" style="letter-spacing: 1px;">Students Enrolled</p>
+                </div>
+            </div>
+            
+            <div class="col">
+                <div class="card h-100 border-0 shadow-sm text-center p-4 py-5 bg-white border-start border-5 border-info" style="border-radius: 15px;">
+                    <i class="bi bi-graph-up display-3 text-info mb-3 opacity-50"></i>
+                    <h1 class="display-4 fw-bold text-dark mb-0" th:text="${#numbers.formatDecimal(classAverage, 1, 1)}">0.0</h1>
+                    <p class="mb-0 text-muted text-uppercase fw-semibold mt-2" style="letter-spacing: 1px;">Overall Average</p>
+                </div>
+            </div>
+            
+            <div class="col">
+                <div class="card h-100 border-0 shadow-sm p-0 rounded-4 overflow-hidden">
+                    <div class="d-flex h-50">
+                        <div class="w-100 bg-white border-bottom p-3 px-4 d-flex justify-content-between align-items-center" style="border-left: 5px solid var(--bs-success);">
+                            <div>
+                                <h6 class="text-muted text-uppercase fw-bold mb-1" style="font-size:0.75rem">Highest Score</h6>
+                                <h3 class="mb-0 fw-bolder text-dark" th:text="${highestScore}">0.0</h3>
+                            </div>
+                            <i class="bi bi-trophy display-6 text-success opacity-50"></i>
+                        </div>
+                    </div>
+                    <div class="d-flex h-50">
+                        <div class="w-100 bg-white p-3 px-4 d-flex justify-content-between align-items-center" style="border-left: 5px solid var(--bs-danger);">
+                            <div>
+                                <h6 class="text-muted text-uppercase fw-bold mb-1" style="font-size:0.75rem">Lowest Score</h6>
+                                <h3 class="mb-0 fw-bolder text-dark" th:text="${lowestScore}">0.0</h3>
+                            </div>
+                            <i class="bi bi-graph-down display-6 text-danger opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row g-4 page-break-avoid">
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
+                    <div class="card-header bg-white py-3 border-0">
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-pie-chart-fill text-primary me-2"></i>Performance Ratio</h5>
+                    </div>
+                    <div class="card-body px-4 pb-4">
+                        <div class="text-center mb-4 pt-3">
+                            <div class="display-2 fw-bold text-success mb-2 position-relative d-inline-block">
+                                <span th:if="${totalStudents > 0}" th:text="${#numbers.formatDecimal((passedStudents * 100.0) / totalStudents, 1, 0) + '%'}">0%</span>
+                                <span th:unless="${totalStudents > 0}">0%</span>
+                                <i class="bi bi-patch-check-fill position-absolute text-success opacity-25" style="font-size: 6rem; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index:-1"></i>
+                            </div>
+                            <p class="text-muted fw-semibold text-uppercase" style="letter-spacing:1px;">Overall Passing Rate</p>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between mb-2 mt-4">
+                            <span class="text-success fw-bold"><i class="bi bi-check-circle-fill me-2"></i>Passed (<span th:text="${passedStudents}">0</span>)</span>
+                            <span class="text-danger fw-bold"><i class="bi bi-x-circle-fill me-2"></i>Failed (<span th:text="${failedStudents}">0</span>)</span>
+                        </div>
+                        <div class="progress printable-progress-container" style="height: 20px; border-radius: 10px;">
+                            <div th:if="${totalStudents > 0}" class="progress-bar bg-success printable-progress" role="progressbar" th:style="'width: ' + ${(passedStudents * 100.0) / totalStudents} + '%'"></div>
+                            <div th:if="${totalStudents > 0}" class="progress-bar bg-danger printable-progress-danger" role="progressbar" th:style="'width: ' + ${(failedStudents * 100.0) / totalStudents} + '%'"></div>
+                            <div th:unless="${totalStudents > 0}" class="progress-bar bg-light w-100"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-6">
+                <div class="card border-0 shadow-sm h-100" style="border-radius: 15px;">
+                    <div class="card-header bg-white py-3 border-0">
+                        <h5 class="mb-0 fw-bold"><i class="bi bi-bar-chart-fill text-info me-2"></i>Grade Distribution</h5>
+                    </div>
+                    <div class="card-body px-4">
+                        <div th:if="${totalStudents == 0}" class="text-center py-5 text-muted h-100 d-flex align-items-center justify-content-center flex-column">
+                            <i class="bi bi-bar-chart display-4 opacity-25 mb-3"></i>
+                            <p>No data to display.</p>
+                        </div>
+                        <div th:unless="${totalStudents == 0}">
+                            <div class="d-flex align-items-center py-2">
+                                <div style="width: 45px;"><span class="badge bg-success w-100">A+</span></div>
+                                <div class="progress flex-grow-1 mx-3 printable-progress-container" style="height: 12px; border-radius: 6px;">
+                                    <div class="progress-bar bg-success printable-progress" th:style="'width: ' + ${(gradeDist[0] * 100.0) / totalStudents} + '%'"></div>
+                                </div>
+                                <div class="text-end fw-bold text-muted" style="width: 35px;" th:text="${gradeDist[0]}">0</div>
+                            </div>
+                            <div class="d-flex align-items-center py-2">
+                                <div style="width: 45px;"><span class="badge bg-primary w-100">A</span></div>
+                                <div class="progress flex-grow-1 mx-3 printable-progress-container" style="height: 12px; border-radius: 6px;">
+                                    <div class="progress-bar bg-primary printable-progress-primary" th:style="'width: ' + ${(gradeDist[1] * 100.0) / totalStudents} + '%'"></div>
+                                </div>
+                                <div class="text-end fw-bold text-muted" style="width: 35px;" th:text="${gradeDist[1]}">0</div>
+                            </div>
+                            <div class="d-flex align-items-center py-2">
+                                <div style="width: 45px;"><span class="badge bg-info w-100 text-white">B</span></div>
+                                <div class="progress flex-grow-1 mx-3 printable-progress-container" style="height: 12px; border-radius: 6px;">
+                                    <div class="progress-bar bg-info printable-progress-info" th:style="'width: ' + ${(gradeDist[2] * 100.0) / totalStudents} + '%'"></div>
+                                </div>
+                                <div class="text-end fw-bold text-muted" style="width: 35px;" th:text="${gradeDist[2]}">0</div>
+                            </div>
+                            <div class="d-flex align-items-center py-2">
+                                <div style="width: 45px;"><span class="badge bg-warning w-100 text-dark">C</span></div>
+                                <div class="progress flex-grow-1 mx-3 printable-progress-container" style="height: 12px; border-radius: 6px;">
+                                    <div class="progress-bar bg-warning printable-progress-warning" th:style="'width: ' + ${(gradeDist[3] * 100.0) / totalStudents} + '%'"></div>
+                                </div>
+                                <div class="text-end fw-bold text-muted" style="width: 35px;" th:text="${gradeDist[3]}">0</div>
+                            </div>
+                            <div class="d-flex align-items-center py-2">
+                                <div style="width: 45px;"><span class="badge bg-secondary w-100">D</span></div>
+                                <div class="progress flex-grow-1 mx-3 printable-progress-container" style="height: 12px; border-radius: 6px;">
+                                    <div class="progress-bar bg-secondary printable-progress-secondary" th:style="'width: ' + ${(gradeDist[4] * 100.0) / totalStudents} + '%'"></div>
+                                </div>
+                                <div class="text-end fw-bold text-muted" style="width: 35px;" th:text="${gradeDist[4]}">0</div>
+                            </div>
+                            <div class="d-flex align-items-center py-2">
+                                <div style="width: 45px;"><span class="badge bg-danger w-100">F</span></div>
+                                <div class="progress flex-grow-1 mx-3 printable-progress-container" style="height: 12px; border-radius: 6px;">
+                                    <div class="progress-bar bg-danger printable-progress-danger" th:style="'width: ' + ${(gradeDist[5] * 100.0) / totalStudents} + '%'"></div>
+                                </div>
+                                <div class="text-end fw-bold text-muted" style="width: 35px;" th:text="${gradeDist[5]}">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
